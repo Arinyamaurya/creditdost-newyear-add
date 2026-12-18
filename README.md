@@ -28,5 +28,18 @@ Upload the contents of `dist/` to any static host (Netlify, Vercel, Hostinger, c
 | Logo | `src/assets/logo-white.png`, `src/components/Logo.jsx` |
 | Form submit handler (hook up your backend/CRM here) | `handleRegister` in `src/App.jsx` |
 
-Note: like the original design, the form does not send data anywhere yet. Add your API call,
-Google Sheet, or CRM webhook inside `handleRegister` in `src/App.jsx`.
+## Razorpay payments
+
+The form collects the details and charges **₹1,000** through Razorpay Checkout. The amount is fixed on the
+server (`server/index.js`), never taken from the browser, and every payment is signature-verified.
+
+```bash
+cp .env.example .env      # then put your Razorpay keys in it (rzp_test_ keys while testing)
+npm run dev:server        # API on :3101
+npm run dev               # site on :5173 (proxies /api to :3101)
+```
+
+Test payments: use Razorpay's test card/UPI details from their docs. Leads and payments are saved in
+`server/data/leads.json` (gitignored). Production: `npm run build && npm start` serves the site and the API together.
+For payments completed after the customer closes the tab, add a Razorpay webhook to `/api/webhook`
+(events `payment.captured`, `order.paid`) and set `RAZORPAY_WEBHOOK_SECRET`.

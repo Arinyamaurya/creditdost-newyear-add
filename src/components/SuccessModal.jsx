@@ -30,7 +30,7 @@ export default function SuccessModal({ data, onClose }) {
         </h3>
         <p className="mb-5 text-sm leading-relaxed text-slate-300">
           Your application for the <strong className="text-white">Credit Dost Franchise at ₹1,000/-</strong> has been
-          received. Our team will contact you shortly.
+          received and your ₹1,000 payment is confirmed. Our team will contact you shortly.
         </p>
         <div className="mb-6 rounded-xl border border-white/10 bg-navy-900 p-3.5 text-xs text-slate-300">
           Reference ID: <strong className="ml-1 font-mono text-gold-400">{data.refId}</strong>

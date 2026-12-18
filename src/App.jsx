@@ -1,7 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { OFFER } from './data/content'
+import { checkStoredBooking, clearDraft, fetchSpotsLeft, hasStoredBooking, payForFranchise } from './lib/payment'
 import AmbientGlows from './components/AmbientGlows'
 import Benefits from './components/Benefits'
+import BookedPanel from './components/BookedPanel'
 import Comparison from './components/Comparison'
 import Fireworks from './components/Fireworks'
 import Footer from './components/Footer'
@@ -16,14 +18,38 @@ import SuccessModal from './components/SuccessModal'
 export default function App() {
   const [spotsLeft, setSpotsLeft] = useState(OFFER.initialSpotsLeft)
   const [confirmation, setConfirmation] = useState(null)
+  const [booking, setBooking] = useState(null) // set once this visitor has paid
+  const [checkingBooking, setCheckingBooking] = useState(hasStoredBooking) // avoids flashing the form at returning payers
 
-  const handleRegister = (values) => {
-    // TODO: send `values` to your backend / CRM / Google Sheet here.
-    setSpotsLeft((n) => (n > 1 ? n - 1 : n))
-    setConfirmation({
-      firstName: values.fullName.split(' ')[0],
-      refId: `CD2027-${Math.floor(1000 + Math.random() * 9000)}`,
-    })
+  // Returning visitor who already paid: show the booked panel instead of the form.
+  useEffect(() => {
+    if (!checkingBooking) return
+    checkStoredBooking()
+      .then((b) => b && setBooking(b))
+      .finally(() => setCheckingBooking(false))
+  }, [checkingBooking])
+
+  // Live count from the server; falls back to the static number if the API is unreachable.
+  useEffect(() => {
+    fetchSpotsLeft().then(setSpotsLeft).catch(() => {})
+  }, [])
+
+  // Resolves once the payment is verified; throws so the form can show the error.
+  const handleRegister = async (values) => {
+    let result
+    try {
+      result = await payForFranchise(values)
+    } catch (err) {
+      // This mobile number already paid (e.g. on another device): show the booked panel, not an error.
+      if (err.code === 'ALREADY_PAID') {
+        clearDraft()
+        return setBooking({ refId: err.refId })
+      }
+      throw err
+    }
+    setSpotsLeft(result.spotsLeft)
+    setBooking({ firstName: result.firstName, refId: result.refId })
+    setConfirmation({ firstName: result.firstName, refId: result.refId })
   }
 
   const closeModal = useCallback(() => setConfirmation(null), [])
@@ -40,7 +66,13 @@ export default function App() {
           <Comparison />
           <Benefits />
           <Process />
-          <RegisterForm onSubmit={handleRegister} />
+          {booking ? (
+            <BookedPanel booking={booking} />
+          ) : checkingBooking ? (
+            <section id="register" className="min-h-[24rem]" aria-busy="true" />
+          ) : (
+            <RegisterForm onSubmit={handleRegister} />
+          )}
           <FranchiseShorts />
         </main>
         <Footer />

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CONTACT } from '../data/content'
+import { clearDraft, loadDraft, saveDraft } from '../lib/payment'
 
 const FIELDS = [
   { id: 'fullName', label: 'Full Name', type: 'text', placeholder: 'e.g., Rahul Sharma', autoComplete: 'name' },
@@ -24,22 +25,38 @@ function validate(values) {
  * Hook it up to your backend / CRM inside App.jsx.
  */
 export default function RegisterForm({ onSubmit }) {
-  const [values, setValues] = useState(EMPTY)
+  // Details saved from an earlier attempt that was not paid (see lib/payment.js).
+  const [draft] = useState(loadDraft)
+  const [values, setValues] = useState(draft ?? EMPTY)
   const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [payError, setPayError] = useState('')
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setValues((v) => ({ ...v, [name]: name === 'phone' ? value.replace(/\D/g, '') : value }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    if (submitting) return
     const errs = validate(values)
     setErrors(errs)
+    setPayError('')
     if (Object.keys(errs).length) return
     const trimmed = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim()]))
-    onSubmit(trimmed)
-    setValues(EMPTY)
+    saveDraft(trimmed) // kept until the payment succeeds
+    setSubmitting(true)
+    try {
+      await onSubmit(trimmed)
+      clearDraft()
+      setValues(EMPTY)
+    } catch (err) {
+      // Keep the entered details so the user can simply retry.
+      setPayError(err.cancelled ? 'Payment was cancelled. Your details are saved - tap the button to try again.' : err.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -59,6 +76,13 @@ export default function RegisterForm({ onSubmit }) {
               Fill out the form below to reserve your founding partner spot for 2027.
             </p>
           </div>
+
+          {draft && draft.phone && (
+            <p className="mb-5 rounded-xl border border-gold-400/30 bg-gold-400/10 px-4 py-3 text-center text-sm text-gold-300">
+              <i className="fa-solid fa-circle-info mr-1.5" /> Welcome back - we kept your details. Check them and tap the
+              button to complete your ₹1,000 payment.
+            </p>
+          )}
 
           <form noValidate onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -87,12 +111,22 @@ export default function RegisterForm({ onSubmit }) {
               ))}
             </div>
 
+            {payError && (
+              <p role="alert" className="rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-300">
+                {payError}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gold-400 px-6 py-4 font-display text-base font-extrabold text-navy-900 shadow-xl shadow-amber-500/20 transition-all hover:bg-gold-300 sm:text-lg"
+              disabled={submitting}
+              className="flex w-full disabled:cursor-not-allowed disabled:opacity-60 items-center justify-center gap-2.5 rounded-2xl bg-gold-400 px-6 py-4 font-display text-base font-extrabold text-navy-900 shadow-xl shadow-amber-500/20 transition-all hover:bg-gold-300 sm:text-lg"
             >
-              Reserve My ₹1,000 Slot →
+              {submitting ? 'Opening secure payment…' : 'Pay ₹1,000 & Reserve My Slot →'}
             </button>
+            <p className="-mt-2 text-center text-xs text-slate-500">
+              <i className="fa-solid fa-shield-halved mr-1" /> Secure payment via Razorpay (UPI, cards, net banking)
+            </p>
 
             <div className="flex flex-col items-center justify-center gap-3 pt-1 text-sm text-slate-400 sm:flex-row">
               <span>Prefer to talk first?</span>
