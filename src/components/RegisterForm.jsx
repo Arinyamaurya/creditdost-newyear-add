@@ -1,0 +1,100 @@
+import { useState } from 'react'
+
+const FIELDS = [
+  { id: 'fullName', label: 'Full Name', type: 'text', placeholder: 'e.g., Rahul Sharma', autoComplete: 'name' },
+  { id: 'phone', label: 'Mobile Number', type: 'tel', placeholder: '10-digit Indian mobile number', maxLength: 10, autoComplete: 'tel-national', inputMode: 'numeric' },
+  { id: 'email', label: 'Email', type: 'email', placeholder: 'you@example.com', autoComplete: 'email' },
+  { id: 'city', label: 'City / State', type: 'text', placeholder: 'e.g., Faridabad, Haryana', autoComplete: 'address-level2' },
+]
+
+const EMPTY = { fullName: '', phone: '', email: '', city: '' }
+
+function validate(values) {
+  const errors = {}
+  if (values.fullName.trim().length < 3) errors.fullName = 'Please enter your full name.'
+  if (!/^[6-9]\d{9}$/.test(values.phone.trim())) errors.phone = 'Please enter a valid 10-digit Indian mobile number.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
+  if (values.city.trim().length < 2) errors.city = 'Please enter your city and state.'
+  return errors
+}
+
+/**
+ * Registration form. `onSubmit(values)` is called with trimmed values once valid.
+ * Hook it up to your backend / CRM inside App.jsx.
+ */
+export default function RegisterForm({ onSubmit }) {
+  const [values, setValues] = useState(EMPTY)
+  const [errors, setErrors] = useState({})
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setValues((v) => ({ ...v, [name]: name === 'phone' ? value.replace(/\D/g, '') : value }))
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const errs = validate(values)
+    setErrors(errs)
+    if (Object.keys(errs).length) return
+    const trimmed = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim()]))
+    onSubmit(trimmed)
+    setValues(EMPTY)
+  }
+
+  return (
+    <section id="register" className="w-full scroll-mt-20 border-t border-white/10 bg-navy-800/40 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <div className="glass-card relative overflow-hidden rounded-3xl p-6 sm:p-10">
+          <div className="absolute top-0 right-0 left-0 h-1.5 bg-gold-400" />
+
+          <div className="mb-8 text-center">
+            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-400/15 px-3 py-1 text-xs font-bold tracking-wider text-gold-400 uppercase">
+              <i className="fa-solid fa-lock" /> Limited-Time Offer
+            </span>
+            <h2 className="mb-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+              Register for ₹1,000/- Franchise
+            </h2>
+            <p className="text-sm text-slate-400 sm:text-base">
+              Fill out the form below to reserve your founding partner spot for 2027.
+            </p>
+          </div>
+
+          <form noValidate onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {FIELDS.map(({ id, label, ...rest }) => (
+                <div key={id}>
+                  <label htmlFor={id} className="mb-2 block text-xs font-semibold tracking-wider text-slate-300 uppercase">
+                    {label} <span className="text-gold-400">*</span>
+                  </label>
+                  <input
+                    id={id}
+                    name={id}
+                    required
+                    value={values[id]}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(errors[id])}
+                    aria-describedby={errors[id] ? `err-${id}` : undefined}
+                    className={`w-full rounded-xl border bg-navy-900 px-4 py-3.5 text-white placeholder-slate-500 transition-all focus:border-gold-400 focus:ring-2 focus:ring-gold-400/20 focus:outline-none ${errors[id] ? 'border-red-400' : 'border-white/15'}`}
+                    {...rest}
+                  />
+                  {errors[id] && (
+                    <p id={`err-${id}`} className="mt-1.5 text-xs text-red-400">
+                      {errors[id]}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gold-400 px-6 py-4 font-display text-base font-extrabold text-navy-900 shadow-xl shadow-amber-500/20 transition-all hover:bg-gold-300 sm:text-lg"
+            >
+              Reserve My ₹1,000 Slot →
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  )
+}
