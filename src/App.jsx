@@ -5,8 +5,10 @@ import Benefits from './components/Benefits'
 import Comparison from './components/Comparison'
 import Fireworks from './components/Fireworks'
 import Footer from './components/Footer'
+import FranchiseShorts from './components/FranchiseShorts'
 import Header from './components/Header'
 import Hero from './components/Hero'
+import MobileActionBar from './components/MobileActionBar'
 import Process from './components/Process'
 import RegisterForm from './components/RegisterForm'
 import SuccessModal from './components/SuccessModal'
@@ -39,10 +41,12 @@ export default function App() {
           <Benefits />
           <Process />
           <RegisterForm onSubmit={handleRegister} />
+          <FranchiseShorts />
         </main>
         <Footer />
       </div>
 
+      <MobileActionBar />
       <SuccessModal data={confirmation} onClose={closeModal} />
     </>
   )

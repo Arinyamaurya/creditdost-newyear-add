@@ -5,12 +5,16 @@ export const CONTACT = {
   email: 'info@creditdost.co.in',
   website: 'https://www.creditdost.co.in',
   websiteLabel: 'www.creditdost.co.in',
+  whatsappHref:
+    'https://wa.me/919217469202?text=' +
+    encodeURIComponent('Hi Credit Dost, I am interested in the ₹1,000 franchise offer.'),
 }
 
 export const NAV_LINKS = [
   { href: '#comparison', label: 'Compare' },
   { href: '#benefits', label: 'Benefits' },
   { href: '#process', label: '3-Step Process' },
+  { href: '#shorts', label: 'Shorts' },
   { href: '#register', label: 'Register' },
 ]
 
@@ -142,4 +146,14 @@ export const SOCIALS = [
   { label: 'YouTube', icon: 'fa-youtube', href: 'https://www.youtube.com/@aapkacreditdost' },
   { label: 'X', icon: 'fa-x-twitter', href: 'https://x.com/aapkacreditdost' },
   { label: 'LinkedIn', icon: 'fa-linkedin-in', href: 'https://www.linkedin.com/company/aapkacreditdost' },
+]
+
+// Franchise Shorts (YouTube Shorts video ids, same as creditdost.co.in/franchise-opportunity)
+export const SHORTS = [
+  { id: 'OKJq_pUPW1g', title: 'Your city. Your credit repair business.' },
+  { id: '31XQb4EaoIs', title: 'Franchise ke naam pe sirf promises?' },
+  { id: 'emwLQ0xiTLI', title: 'Credit repair mein technology ka sach!' },
+  { id: '9j3MrZtt-MQ', title: 'Credit repair franchise ka danger zone!' },
+  { id: 'in_oMOSWPOc', title: 'Credit repair franchise ka hidden sach!' },
+  { id: 'GUOq9HSRcsw', title: 'Credit repair sirf numbers ka game hai?' },
 ]

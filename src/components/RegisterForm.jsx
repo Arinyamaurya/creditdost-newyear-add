@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { CONTACT } from '../data/content'
 
 const FIELDS = [
   { id: 'fullName', label: 'Full Name', type: 'text', placeholder: 'e.g., Rahul Sharma', autoComplete: 'name' },
   { id: 'phone', label: 'Mobile Number', type: 'tel', placeholder: '10-digit Indian mobile number', maxLength: 10, autoComplete: 'tel-national', inputMode: 'numeric' },
-  { id: 'email', label: 'Email', type: 'email', placeholder: 'you@example.com', autoComplete: 'email' },
+  { id: 'email', label: 'Email', type: 'email', placeholder: 'you@example.com', autoComplete: 'email', inputMode: 'email' },
   { id: 'city', label: 'City / State', type: 'text', placeholder: 'e.g., Faridabad, Haryana', autoComplete: 'address-level2' },
 ]
 
@@ -92,6 +93,26 @@ export default function RegisterForm({ onSubmit }) {
             >
               Reserve My ₹1,000 Slot →
             </button>
+
+            <div className="flex flex-col items-center justify-center gap-3 pt-1 text-sm text-slate-400 sm:flex-row">
+              <span>Prefer to talk first?</span>
+              <div className="flex gap-3">
+                <a
+                  href={CONTACT.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/50 px-4 py-2 font-semibold text-[#25D366] transition-colors hover:bg-[#25D366] hover:text-white"
+                >
+                  <i className="fa-brands fa-whatsapp" /> WhatsApp
+                </a>
+                <a
+                  href={CONTACT.phoneHref}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-slate-200 transition-colors hover:border-gold-400 hover:text-gold-400"
+                >
+                  <i className="fa-solid fa-phone text-xs" /> Call Us
+                </a>
+              </div>
+            </div>
           </form>
         </div>
       </div>

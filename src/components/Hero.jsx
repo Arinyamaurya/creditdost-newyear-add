@@ -37,11 +37,11 @@ export default function Hero({ spotsLeft }) {
             <div className="mb-2.5 flex items-center justify-between text-sm font-semibold">
               <span className="flex items-center gap-2 text-slate-300">
                 <i className="fa-solid fa-users text-gold-400" />
-                Partner Slots Claimed
+                <span className="sm:hidden">Slots Claimed</span>
+                <span className="hidden sm:inline">Partner Slots Claimed</span>
               </span>
               <span className="text-gold-400">
-                <span className="text-base font-extrabold text-white">{spotsLeft}</span> / {OFFER.totalSpots} Spots
-                Left
+                <span className="text-base font-extrabold text-white">{spotsLeft}</span> / {OFFER.totalSpots} Left
               </span>
             </div>
             <div className="h-3.5 w-full overflow-hidden rounded-full border border-white/10 bg-navy-800 p-0.5">
