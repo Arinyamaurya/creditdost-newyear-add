@@ -6,7 +6,7 @@ const { OFFER_NAME = 'New Year 2027 - Franchise', GST_RATE = '', SHEET_TAB = 'Ne
 const SHEET_WEBHOOK_URL = process.env.SHEET_WEBHOOK_URL || process.env.SHEETS_WEBHOOK_URL
 const SHEET_SECRET = process.env.SHEET_SECRET || process.env.SHEETS_WEBHOOK_SECRET
 
-const AMOUNT = 1000
+const AMOUNT = Number(process.env.ENTRY_FEE_RUPEES || 1000) // keep in step with server/index.js
 // Same labels as the Diwali sheet so filters and colours stay consistent.
 const STATUS_LABEL = { created: 'Payment Started', paid: 'Paid', failed: 'Payment Failed', cancelled: 'Cancelled' }
 

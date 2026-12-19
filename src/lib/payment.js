@@ -132,7 +132,7 @@ async function waitForPaid(orderId) {
   return null
 }
 
-export const fetchSpotsLeft = () => api('/api/spots').then((d) => d.spotsLeft)
+export const fetchOffer = () => api('/api/spots') // { spotsLeft, feeRupees }
 
 /**
  * Creates the order on the server, opens Razorpay Checkout and verifies the result.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { OFFER } from './data/content'
-import { checkStoredBooking, clearDraft, fetchSpotsLeft, hasStoredBooking, payForFranchise } from './lib/payment'
+import { checkStoredBooking, clearDraft, fetchOffer, hasStoredBooking, payForFranchise } from './lib/payment'
 import AmbientGlows from './components/AmbientGlows'
 import Benefits from './components/Benefits'
 import BookedPanel from './components/BookedPanel'
@@ -17,6 +17,7 @@ import SuccessModal from './components/SuccessModal'
 
 export default function App() {
   const [spotsLeft, setSpotsLeft] = useState(OFFER.initialSpotsLeft)
+  const [feeRupees, setFeeRupees] = useState(1000)
   const [confirmation, setConfirmation] = useState(null)
   const [booking, setBooking] = useState(null) // set once this visitor has paid
   const [checkingBooking, setCheckingBooking] = useState(hasStoredBooking) // avoids flashing the form at returning payers
@@ -31,7 +32,12 @@ export default function App() {
 
   // Live count from the server; falls back to the static number if the API is unreachable.
   useEffect(() => {
-    fetchSpotsLeft().then(setSpotsLeft).catch(() => {})
+    fetchOffer()
+      .then((o) => {
+        setSpotsLeft(o.spotsLeft)
+        if (o.feeRupees) setFeeRupees(o.feeRupees)
+      })
+      .catch(() => {})
   }, [])
 
   // Resolves once the payment is verified; throws so the form can show the error.
@@ -71,7 +77,7 @@ export default function App() {
           ) : checkingBooking ? (
             <section id="register" className="min-h-[24rem]" aria-busy="true" />
           ) : (
-            <RegisterForm onSubmit={handleRegister} />
+            <RegisterForm onSubmit={handleRegister} fee={feeRupees} />
           )}
           <FranchiseShorts />
         </main>

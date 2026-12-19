@@ -20,7 +20,7 @@ export const NAV_LINKS = [
 
 export const OFFER = {
   totalSpots: 100,
-  initialSpotsLeft: 23,
+  initialSpotsLeft: 10,
   countdownTarget: '2027-01-01T00:00:00',
 }
 

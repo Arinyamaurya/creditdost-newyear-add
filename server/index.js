@@ -20,7 +20,14 @@ if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
   process.exit(1)
 }
 
-const FEE_PAISE = 1000 * 100 // Rs 1,000 - fixed on the server, never taken from the client
+// Entry fee is fixed on the server (never taken from the browser). ENTRY_FEE_RUPEES lets you run a cheap
+// test (e.g. 10) and set it back to 1000 for launch.
+const FEE_RUPEES = Number(process.env.ENTRY_FEE_RUPEES || 1000)
+if (!Number.isInteger(FEE_RUPEES) || FEE_RUPEES < 1) {
+  console.error('ENTRY_FEE_RUPEES must be a whole number of rupees, 1 or more.')
+  process.exit(1)
+}
+const FEE_PAISE = FEE_RUPEES * 100
 const razorpay = new Razorpay({ key_id: RAZORPAY_KEY_ID, key_secret: RAZORPAY_KEY_SECRET })
 const spotsLeft = () => Math.max(0, Number(SPOTS_INITIAL) - paidCount())
 
@@ -68,7 +75,7 @@ app.post('/api/webhook', express.raw({ type: 'application/json' }), (req, res) =
 
 app.use(express.json({ limit: '10kb' }))
 
-app.get('/api/spots', (_req, res) => res.json({ spotsLeft: spotsLeft() }))
+app.get('/api/spots', (_req, res) => res.json({ spotsLeft: spotsLeft(), feeRupees: FEE_RUPEES }))
 
 // If Razorpay already holds a captured payment for this lead's order, record it as paid.
 async function settleIfCaptured(lead, via) {
@@ -210,5 +217,5 @@ setTimeout(() => {
 
 app.listen(PORT, () => {
   const mode = RAZORPAY_KEY_ID.startsWith('rzp_live_') ? 'LIVE' : 'TEST'
-  console.log(`API on http://localhost:${PORT} (Razorpay ${mode} mode)`)
+  console.log(`API on http://localhost:${PORT} (Razorpay ${mode} mode, fee Rs ${FEE_RUPEES}, ${spotsLeft()} spots left)`)
 })
