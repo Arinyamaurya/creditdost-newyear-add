@@ -30,8 +30,8 @@ Upload the contents of `dist/` to any static host (Netlify, Vercel, Hostinger, c
 
 ## Razorpay payments
 
-The form collects the details and charges **₹1,000** through Razorpay Checkout. The amount is fixed on the
-server (`server/index.js`), never taken from the browser, and every payment is signature-verified.
+The form collects the details and charges **₹1,000 + 18% GST** through Razorpay Checkout. The amount is
+fixed on the server (`server/pricing.js`), never taken from the browser, and every payment is signature-verified.
 
 ```bash
 cp .env.example .env      # then put your Razorpay keys in it (rzp_test_ keys while testing)

@@ -24,7 +24,7 @@ function validate(values) {
  * Registration form. `onSubmit(values)` is called with trimmed values once valid.
  * Hook it up to your backend / CRM inside App.jsx.
  */
-export default function RegisterForm({ onSubmit, fee = 1000 }) {
+export default function RegisterForm({ onSubmit }) {
   // Details saved from an earlier attempt that was not paid (see lib/payment.js).
   const [draft] = useState(loadDraft)
   const [values, setValues] = useState(draft ?? EMPTY)
@@ -122,7 +122,7 @@ export default function RegisterForm({ onSubmit, fee = 1000 }) {
               disabled={submitting}
               className="flex w-full disabled:cursor-not-allowed disabled:opacity-60 items-center justify-center gap-2.5 rounded-2xl bg-gold-400 px-6 py-4 font-display text-base font-extrabold text-navy-900 shadow-xl shadow-amber-500/20 transition-all hover:bg-gold-300 sm:text-lg"
             >
-              {submitting ? 'Opening secure payment…' : `Pay ₹${fee.toLocaleString('en-IN')} & Reserve My Slot →`}
+              {submitting ? 'Opening secure payment…' : 'Pay ₹1,000 + GST & Reserve My Slot →'}
             </button>
             <p className="-mt-2 text-center text-xs text-slate-500">
               <i className="fa-solid fa-shield-halved mr-1" /> Secure payment via Razorpay (UPI, cards, net banking)

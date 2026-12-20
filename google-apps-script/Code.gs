@@ -249,6 +249,6 @@ function upsertNewYear_(body) {
 /** Optional: run once from the editor to check the New Year wiring, then delete the TEST row it adds. */
 function testNewYearRow() {
   var v = ['Test User', 't@example.com', '9999999999', 'Delhi', 'CD2027-TEST01', '2026-12-19 10:00:00',
-    'New Year 2027', '', 1000, '', 'Payment Started', 'order_TEST', '', '', '', 'Checkout', 'Direct', '2026-12-19 10:00:00'];
+    'New Year 2027', '', 1180, 180, 'Payment Started', 'order_TEST', '', '', '', 'Checkout', 'Direct', '2026-12-19 10:00:00'];
   Logger.log(JSON.stringify(upsertNewYear_({ tab: NY_TAB, orderId: 'order_TEST', values: v })));
 }

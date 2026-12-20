@@ -1,21 +1,22 @@
 // Pushes one row per lead to a Google Sheet through an Apps Script web app
 // (google-apps-script/Code.gs). The script upserts by Razorpay Order ID, so
 // sending the same lead again with a newer status simply updates its row.
-const { OFFER_NAME = 'New Year 2027 - Franchise', GST_RATE = '', SHEET_TAB = 'New Year Leads' } = process.env
+import { FEE_RUPEES, GST_RATE } from './pricing.js'
+
+const { OFFER_NAME = 'New Year 2027 - Franchise', SHEET_TAB = 'New Year Leads' } = process.env
 // Accepts the same variable names the Diwali app uses (SHEETS_*) as well as SHEET_*.
 const SHEET_WEBHOOK_URL = process.env.SHEET_WEBHOOK_URL || process.env.SHEETS_WEBHOOK_URL
 const SHEET_SECRET = process.env.SHEET_SECRET || process.env.SHEETS_WEBHOOK_SECRET
 
-const AMOUNT = Number(process.env.ENTRY_FEE_RUPEES || 1000) // keep in step with server/index.js
+const AMOUNT = FEE_RUPEES // total charged, incl. GST (keep in step with server/pricing.js)
 // Same labels as the Diwali sheet so filters and colours stay consistent.
 const STATUS_LABEL = { created: 'Payment Started', paid: 'Paid', failed: 'Payment Failed', cancelled: 'Cancelled' }
 
 const ist = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }) : '')
 
-// GST is optional: set GST_RATE=18 if the Rs 1,000 includes 18% GST, otherwise the column stays blank.
+// GST included in the total amount, e.g. Rs 1,180 at 18% -> Rs 180.
 function gstAmount() {
-  const rate = Number(GST_RATE)
-  return rate > 0 ? Math.round((AMOUNT - AMOUNT / (1 + rate / 100)) * 100) / 100 : ''
+  return GST_RATE > 0 ? Math.round((AMOUNT - AMOUNT / (1 + GST_RATE / 100)) * 100) / 100 : ''
 }
 
 // Column order MUST match the sheet: A..R.

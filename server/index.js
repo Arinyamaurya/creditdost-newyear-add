@@ -6,6 +6,7 @@ import express from 'express'
 import Razorpay from 'razorpay'
 import { allLeads, createLead, findLeadsByPhone, getLead, markPaid, markUnpaid, paidCount, updateDetails } from './store.js'
 import { syncLead } from './sheets.js'
+import { FEE_PAISE, FEE_RUPEES } from './pricing.js'
 
 const {
   RAZORPAY_KEY_ID,
@@ -20,14 +21,6 @@ if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
   process.exit(1)
 }
 
-// Entry fee is fixed on the server (never taken from the browser). ENTRY_FEE_RUPEES lets you run a cheap
-// test (e.g. 10) and set it back to 1000 for launch.
-const FEE_RUPEES = Number(process.env.ENTRY_FEE_RUPEES || 1000)
-if (!Number.isInteger(FEE_RUPEES) || FEE_RUPEES < 1) {
-  console.error('ENTRY_FEE_RUPEES must be a whole number of rupees, 1 or more.')
-  process.exit(1)
-}
-const FEE_PAISE = FEE_RUPEES * 100
 const razorpay = new Razorpay({ key_id: RAZORPAY_KEY_ID, key_secret: RAZORPAY_KEY_SECRET })
 const spotsLeft = () => Math.max(0, Number(SPOTS_INITIAL) - paidCount())
 
